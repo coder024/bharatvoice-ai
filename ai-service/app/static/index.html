@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>BharatVoice – Live Dashboard</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh}
+ section{padding:16px;overflow:auto;border-right:1px solid #ddd} h2{margin-top:0}
+ .m{margin:6px 0;padding:8px 10px;border-radius:8px;max-width:85%} .u{background:#e8f0fe} .b{background:#eef7ee;margin-left:auto}
+ .ev{font:12px ui-monospace,monospace;padding:4px 0;border-bottom:1px solid #eee} .handoff{color:#b00020;font-weight:600} .err{color:#b26a00}
+ input,select,button{padding:8px;font-size:14px}
+</style></head><body>
+<section><h2>Call simulator</h2>
+ <select id="phone"><option value="9000000001">Ravi (Hindi) PIN 1234</option><option value="9000000002">Lakshmi (Telugu) PIN 4321</option></select>
+ <button onclick="start()">Start call</button><div id="chat"></div>
+ <p><input id="t" size="40" placeholder="Type what the customer says…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">Send</button></p></section>
+<section><h2>Live events</h2><div id="ev"></div></section>
+<script>
+let sid=null; const $=id=>document.getElementById(id);
+const add=(c,t)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('chat').appendChild(d)};
+async function start(){const r=await (await fetch('/v1/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})})).json();sid=r.session_id;$('chat').innerHTML='';add('b',r.greeting)}
+async function send(){if(!sid)return start();const text=$('t').value;if(!text)return;$('t').value='';add('u',text.replace(/\d{4,}/g,'••••'));
+ const r=await (await fetch(`/v1/calls/${sid}/text`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})).json();add('b',r.reply_text)}
+const es=new EventSource('/v1/events');es.onmessage=e=>{const v=JSON.parse(e.data);const d=document.createElement('div');
+ d.className='ev '+(v.kind==='handoff'?'handoff':v.kind==='bank_error'?'err':'');
+ d.textContent=`${new Date(v.ts*1000).toLocaleTimeString()}  ${v.kind}  ${v.intent||v.reason||''} ${v.latency_ms?v.latency_ms+'ms':''} ${v.handoff?'[HANDOFF]':''}`;$('ev').prepend(d)};
+</script></body></html>
