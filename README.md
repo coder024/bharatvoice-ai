@@ -2,7 +2,7 @@
 
 A multilingual (Hindi · English · Telugu) **voice banking agent**. A customer calls, speaks naturally (even Hinglish: *"Hi, mera last transaction kya tha?"*), and the agent authenticates them, calls a mock core-banking API through tools, and answers back in speech.
 
-![CI](https://github.com/<your-username>/bharatvoice-ai/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/coder024/bharatvoice-ai/actions/workflows/ci.yml/badge.svg)
 
 ## Architecture
 
