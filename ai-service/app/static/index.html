@@ -1,71 +1,92 @@
-<!doctype html><html><head><meta charset="utf-8"><title>BharatVoice – Live Dashboard</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BharatVoice – Call</title>
 <style>
- body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh}
- section{padding:16px;overflow:auto;border-right:1px solid #ddd} h2{margin-top:0}
- .m{margin:6px 0;padding:8px 10px;border-radius:8px;max-width:85%} .u{background:#e8f0fe} .b{background:#eef7ee;margin-left:auto}
- .ev{font:12px ui-monospace,monospace;padding:4px 0;border-bottom:1px solid #eee} .handoff{color:#b00020;font-weight:600} .err{color:#b26a00}
- input,select,button{padding:8px;font-size:14px;margin:2px} .rec{background:#b00020;color:#fff}
- #status{font-size:13px;color:#555;min-height:18px}
+ body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:380px 1fr;height:100vh;background:#f4f6f8}
+ .phone{margin:24px;padding:24px;border-radius:28px;background:#101820;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
+ .who{font-size:20px;font-weight:600}#state{color:#9fd6a8;min-height:22px}#timer{font:28px ui-monospace,monospace}
+ #caption{min-height:44px;text-align:center;color:#cfd8dc;font-size:15px}
+ select{padding:8px;border-radius:8px;width:100%}
+ .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+ button{border:0;border-radius:999px;padding:14px 20px;font-size:15px;cursor:pointer}
+ .green{background:#2e7d32;color:#fff}.red{background:#c62828;color:#fff}.grey{background:#455a64;color:#fff}
+ #keypad{display:grid;grid-template-columns:repeat(3,64px);gap:8px}#keypad button{padding:14px 0;background:#263238;color:#fff;border-radius:12px}
+ #dots{letter-spacing:8px;font-size:22px;min-height:28px}
+ aside{padding:24px;overflow:auto}.ev{font:12px ui-monospace,monospace;padding:4px 0;border-bottom:1px solid #e0e0e0}
+ .handoff{color:#b00020;font-weight:600}.err{color:#b26a00}.line{margin:4px 0;font-size:14px}.you{color:#1565c0}.agent{color:#2e7d32}
 </style></head><body>
-<section><h2>Call simulator</h2>
- <select id="phone"><option value="9000000001">Ravi (Hindi) PIN 1234</option><option value="9000000002">Lakshmi (Telugu) PIN 4321</option></select>
- <select id="lang"><option value="hi-IN">Speak Hindi</option><option value="en-IN">Speak English</option><option value="te-IN">Speak Telugu</option></select>
- <button onclick="start()">📞 Start call</button>
- <p><button id="b1" onclick="talkBrowser()">🎤 Browser voice</button>
-    <button id="b2" onclick="toggleSarvam()">🎤 Sarvam voice</button></p>
- <div id="status"></div><div id="chat"></div>
- <p><input id="t" size="36" placeholder="…or type" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">Send</button></p></section>
-<section><h2>Live events</h2><div id="ev"></div></section>
+<div class="phone">
+ <div class="who">📞 BharatVoice Bank</div><div id="state">Ready to call</div><div id="timer">00:00</div>
+ <div id="caption"></div>
+ <div id="keypadWrap" hidden><div id="dots"></div><div id="keypad"></div></div>
+ <select id="phone"><option value="9000000001">Calling as Ravi (PIN 1234)</option><option value="9000000002">Calling as Lakshmi (PIN 4321)</option></select>
+ <select id="lang"><option value="hi-IN">I will speak Hindi</option><option value="en-IN">I will speak English</option><option value="te-IN">I will speak Telugu</option></select>
+ <div class="btns">
+  <button id="call" class="green" onclick="startCall()">📞 Call</button>
+  <button id="intr" class="grey" onclick="interrupt()" hidden>✋ Interrupt</button>
+  <button id="mute" class="grey" onclick="toggleMute()" hidden>🔇 Mute</button>
+  <button id="hang" class="red" onclick="endCall('Call ended')" hidden>⏹ Hang up</button>
+ </div>
+</div>
+<aside><h3>Call log</h3><div id="log"></div><h3>Live events</h3><div id="ev"></div></aside>
 <script>
-let sid=null, mediaRec=null, chunks=[]; const $=id=>document.getElementById(id);
-const add=(c,t)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('chat').appendChild(d);d.scrollIntoView()};
-const status=t=>$('status').textContent=t;
+const $=id=>document.getElementById(id), SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const VOICE={hi:'hi-IN',te:'te-IN',en:'en-IN'};
-function speak(text,lang){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE[lang]||'en-IN';speechSynthesis.speak(u)}
-async function start(){const r=await (await fetch('/v1/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})})).json();
- sid=r.session_id;$('chat').innerHTML='';add('b',r.greeting);speak(r.greeting,'en')}
+let sid=null,inCall=false,ending=false,muted=false,busy=false,speaking=false,rec=null,silences=0,pin='',timerH=null,t0=0;
 const mask=t=>t.replace(/\d(?:[\s-]?\d){3,}/g,'••••');
-async function sendText(text,conf=1.0,voice=false){
- if(!sid) await start(); add('u',mask(text)); status('thinking…');
- const r=await (await fetch(`/v1/calls/${sid}/text`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,asr_confidence:conf})})).json();
- add('b',r.reply_text); status(''); if(voice) speak(r.reply_text,r.language)}
-function send(){const v=$('t').value;if(v){$('t').value='';sendText(v)}}
+const setState=t=>$('state').textContent=t;
+const log=(who,t)=>{const d=document.createElement('div');d.className='line '+who;d.textContent=(who==='you'?'You: ':'Agent: ')+t;$('log').appendChild(d);d.scrollIntoView()};
 
-// ---- Mode 1: browser speech (no API key needed; Chrome/Safari)
-function talkBrowser(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return alert('Use Chrome or Safari for browser voice');
- speechSynthesis.cancel(); const r=new SR(); r.lang=$('lang').value; r.interimResults=false;
- r.onstart=()=>{status('🎙 listening…');$('b1').classList.add('rec')};
- r.onend=()=>{$('b1').classList.remove('rec');status('')};
- r.onerror=e=>status('mic error: '+e.error);
- r.onresult=e=>{const a=e.results[0][0];sendText(a.transcript,a.confidence??1.0,true)};
- r.start()}
+// keypad (DTMF-style PIN entry: the production-recommended way to collect a PIN)
+'123456789*0#'.split('').forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);$('keypad').appendChild(b)});
+function press(k){if(!/\d/.test(k)||!inCall)return;pin+=k;$('dots').textContent='•'.repeat(pin.length);
+ if(pin.length===4){const p=pin;pin='';$('dots').textContent='';busy=true;rec&&rec.abort();turn(p,1.0,true)}}
 
-// ---- Mode 2: Sarvam STT/TTS via /audio (needs SARVAM_MOCK=false + key)
-async function toggleSarvam(){
- if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
- if(!sid) await start();
- const stream=await navigator.mediaDevices.getUserMedia({audio:true});
- mediaRec=new MediaRecorder(stream);chunks=[];
- mediaRec.ondataavailable=e=>chunks.push(e.data);
- mediaRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$('b2').classList.remove('rec');$('b2').textContent='🎤 Sarvam voice';
-  status('transcribing…');const wav=await toWav(new Blob(chunks));
-  const fd=new FormData();fd.append('file',new File([wav],'speech.wav',{type:'audio/wav'}));
-  const r=await (await fetch(`/v1/calls/${sid}/audio`,{method:'POST',body:fd})).json();
-  if(r.transcript) add('u',r.transcript); add('b',r.reply_text);
-  status(r.timings_ms?`stt ${r.timings_ms.stt}ms · agent ${r.timings_ms.agent}ms · tts ${r.timings_ms.tts}ms`:'');
-  if(r.audio_base64) new Audio('data:audio/wav;base64,'+r.audio_base64).play(); else speak(r.reply_text,r.language)};
- mediaRec.start();$('b2').classList.add('rec');$('b2').textContent='⏹ Stop';status('🎙 recording… click Stop when done')}
-async function toWav(blob){
- const ctx=new AudioContext();const a=await ctx.decodeAudioData(await blob.arrayBuffer());
- const off=new OfflineAudioContext(1,Math.ceil(a.duration*16000),16000);const s=off.createBufferSource();s.buffer=a;s.connect(off.destination);s.start();
- const pcm=(await off.startRendering()).getChannelData(0);const v=new DataView(new ArrayBuffer(44+pcm.length*2));
- const w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
- w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);
- pcm.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*0x7fff,true));return v.buffer}
+function ring(){return new Promise(res=>{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=425;g.gain.value=.07;
+ o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close();res()},1500)})}
 
-const es=new EventSource('/v1/events');es.onmessage=e=>{const v=JSON.parse(e.data);const d=document.createElement('div');
+function say(text,lang){return new Promise(res=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE[lang]||'en-IN';
+ const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
+ u.onend=u.onerror=()=>{speaking=false;res()};speaking=true;setState('Agent speaking…');$('caption').textContent=text;speechSynthesis.speak(u)})}
+
+async function startCall(){
+ if(!SR) return alert('Please use Chrome or Safari (speech recognition is not available in this browser).');
+ try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){return alert('Please allow microphone access and use http://localhost:8000')}
+ ending=false;muted=false;busy=false;silences=0;pin='';$('log').innerHTML='';
+ ['call'].forEach(i=>$(i).hidden=true);['hang','mute','intr'].forEach(i=>$(i).hidden=false);$('phone').disabled=$('lang').disabled=true;
+ setState('Ringing…');await ring();
+ const r=await (await fetch('/v1/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})})).json();
+ sid=r.session_id;inCall=true;t0=Date.now();timerH=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+ log('agent',r.greeting);await say(r.greeting,'en');listen()}
+
+function listen(){
+ if(!inCall||ending||muted||busy)return;
+ rec=new SR();rec.lang=$('lang').value;rec.interimResults=true;let final=null,conf=1;
+ rec.onstart=()=>setState('Listening…');
+ rec.onresult=e=>{const r=e.results[e.results.length-1];$('caption').textContent=mask(r[0].transcript);if(r.isFinal){final=r[0].transcript;conf=r[0].confidence||1}};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')endCall('Microphone blocked')};
+ rec.onend=()=>{if(!inCall||ending||muted||busy)return;
+  if(final){turn(final,conf,false)}
+  else if(++silences>=4){endCall('No response – call ended')} else setTimeout(listen,250)};
+ rec.start()}
+
+async function turn(text,conf,fromKeypad){
+ busy=true;silences=0;setState('Thinking…');log('you',fromKeypad?'(keypad PIN)':mask(text));
+ let r;try{r=await (await fetch(`/v1/calls/${sid}/text`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,asr_confidence:conf})})).json()}
+ catch(e){busy=false;return endCall('Connection lost')}
+ log('agent',r.reply_text);
+ const opt=[...$('lang').options].find(o=>o.value.startsWith(r.language));if(opt)$('lang').value=opt.value;   // follow the caller's language
+ $('keypadWrap').hidden=r.state!=='awaiting_pin';
+ await say(r.reply_text,r.language);
+ if(r.handoff){setState('Transferring to a human agent…');return endCall('Transferred to human agent')}
+ busy=false;listen()}
+
+function interrupt(){speechSynthesis.cancel()}       // barge-in: stop the agent mid-sentence and listen
+function toggleMute(){muted=!muted;$('mute').textContent=muted?'🔊 Unmute':'🔇 Mute';if(muted){rec&&rec.abort();setState('Muted')}else listen()}
+function endCall(msg){ending=true;inCall=false;rec&&rec.abort();speechSynthesis.cancel();clearInterval(timerH);setState(msg);
+ $('call').hidden=false;['hang','mute','intr'].forEach(i=>$(i).hidden=true);$('keypadWrap').hidden=true;$('phone').disabled=$('lang').disabled=false;$('mute').textContent='🔇 Mute'}
+
+const es=new EventSource('/v1/events');es.onmessage=e=>{const v=JSON.parse(e.data),d=document.createElement('div');
  d.className='ev '+(v.kind==='handoff'?'handoff':v.kind==='bank_error'?'err':'');
  d.textContent=`${new Date(v.ts*1000).toLocaleTimeString()}  ${v.kind}  ${v.intent||v.reason||''} ${v.latency_ms?v.latency_ms+'ms':''} ${v.handoff?'[HANDOFF]':''}`;$('ev').prepend(d)};
+speechSynthesis.onvoiceschanged=()=>{};
 </script></body></html>
