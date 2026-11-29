@@ -1,92 +1,191 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BharatVoice – Call</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BharatVoice – Voice banking in Hindi, Telugu and English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Figtree:wght@400;500;600&family=Noto+Sans+Devanagari:wght@600&family=Noto+Sans+Telugu:wght@600&display=swap" rel="stylesheet">
 <style>
- body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:380px 1fr;height:100vh;background:#f4f6f8}
- .phone{margin:24px;padding:24px;border-radius:28px;background:#101820;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
- .who{font-size:20px;font-weight:600}#state{color:#9fd6a8;min-height:22px}#timer{font:28px ui-monospace,monospace}
- #caption{min-height:44px;text-align:center;color:#cfd8dc;font-size:15px}
- select{padding:8px;border-radius:8px;width:100%}
- .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
- button{border:0;border-radius:999px;padding:14px 20px;font-size:15px;cursor:pointer}
- .green{background:#2e7d32;color:#fff}.red{background:#c62828;color:#fff}.grey{background:#455a64;color:#fff}
- #keypad{display:grid;grid-template-columns:repeat(3,64px);gap:8px}#keypad button{padding:14px 0;background:#263238;color:#fff;border-radius:12px}
- #dots{letter-spacing:8px;font-size:22px;min-height:28px}
- aside{padding:24px;overflow:auto}.ev{font:12px ui-monospace,monospace;padding:4px 0;border-bottom:1px solid #e0e0e0}
- .handoff{color:#b00020;font-weight:600}.err{color:#b26a00}.line{margin:4px 0;font-size:14px}.you{color:#1565c0}.agent{color:#2e7d32}
+:root{--ink:#0a0f2e;--ink2:#121a4a;--blue:#3b5bff;--saf:#ffa51f;--jade:#1fe0b0;--rose:#ff5d7a;--paper:#f3f5ff;--mut:#a9b2e0;--glass:rgba(18,26,74,.62);--line:rgba(160,175,255,.18);
+--d:'Sora','Noto Sans Devanagari','Noto Sans Telugu',system-ui,sans-serif;--b:'Figtree','Noto Sans Devanagari','Noto Sans Telugu',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 700px at 78% -10%,#24338f 0%,transparent 60%),radial-gradient(900px 600px at -10% 90%,#3a1d6e 0%,transparent 55%),var(--ink);color:var(--paper);font:16px/1.6 var(--b);min-height:100vh;display:flex;flex-direction:column}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+header{display:flex;align-items:center;gap:28px;padding:18px 5vw;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:rgba(10,15,46,.55)}
+.logo{font:800 20px var(--d);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,var(--saf),var(--rose),var(--blue),var(--jade),var(--saf));display:grid;place-items:center;font-style:normal;color:#0a0f2e;font-size:16px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}nav a,.fl a{color:var(--mut);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:500;font-size:15px}
+nav a:hover,.fl a:hover{color:#fff}nav a.on{background:rgba(255,255,255,.1);color:#fff}
+main{flex:1;padding:36px 5vw 60px;width:100%;max-width:1280px;margin:0 auto}
+section[data-p]{display:none}section.show{display:block}
+.hero{display:grid;grid-template-columns:1.1fr 420px;gap:56px;align-items:center;min-height:calc(100vh - 230px)}
+h1{font:800 clamp(36px,5.2vw,68px)/1.04 var(--d);letter-spacing:-.035em;margin:0 0 20px}
+h2{font:700 clamp(26px,3.2vw,40px)/1.12 var(--d);letter-spacing:-.025em;margin:0 0 12px}
+.lead{color:var(--mut);font-size:19px;max-width:54ch;margin:0 0 26px}
+.scripts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}.scripts span{padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font:600 17px var(--d)}
+.scripts span:nth-child(1){color:var(--saf)}.scripts span:nth-child(2){color:var(--jade)}.scripts span:nth-child(3){color:#8fa2ff}
+.stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px}.stats b{display:block;font:700 28px var(--d)}.stats small{color:var(--mut)}
+.tick{margin-top:30px;height:54px;position:relative;max-width:420px}
+.tick div{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);opacity:0;transform:translateY(10px);transition:.6s;font-size:14px}
+.tick div.on{opacity:1;transform:none}.tick em{font-style:normal;font-weight:700;color:var(--jade)}
+.phone{border-radius:34px;padding:24px;background:linear-gradient(160deg,rgba(40,55,150,.55),rgba(14,20,60,.85));border:1px solid rgba(190,200,255,.28);box-shadow:0 40px 120px -20px rgba(59,91,255,.55),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone .who{font:700 15px var(--d);color:var(--mut)}#state{min-height:24px;color:var(--jade);font-weight:600}#timer{font:600 26px ui-monospace,Menlo,monospace}
+.orb{width:150px;height:150px;border-radius:50%;margin:8px 0;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 35% 30%,#fff3,transparent 45%),conic-gradient(from 0deg,var(--saf),var(--rose),var(--blue),var(--jade),var(--saf));box-shadow:0 0 60px -6px rgba(59,91,255,.8)}
+.orb::before,.orb::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(255,255,255,.25);opacity:0}
+.orb.listen::before,.orb.speak::before{animation:ping 1.8s infinite}.orb.speak::after{animation:ping 1.8s .6s infinite}
+.orb.idle{animation:float 5s ease-in-out infinite}.orb.speak{filter:saturate(1.4)}
+@keyframes ping{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.5);opacity:0}}@keyframes float{50%{transform:translateY(-8px)}}
+.bars{display:flex;gap:5px;align-items:center;height:56px}.bars i{width:6px;height:10px;border-radius:4px;background:#fff;opacity:.95}
+.listen .bars i,.speak .bars i{animation:bar .9s ease-in-out infinite}.bars i:nth-child(2){animation-delay:.1s}.bars i:nth-child(3){animation-delay:.2s}.bars i:nth-child(4){animation-delay:.3s}.bars i:nth-child(5){animation-delay:.4s}
+@keyframes bar{50%{height:52px}}
+#caption{min-height:46px;text-align:center;color:#d6dcff;font-size:15px;width:100%}
+select{width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);font:inherit}select option{color:#000}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+button{border:0;border-radius:999px;padding:13px 22px;font:600 15px var(--b);cursor:pointer;color:#fff;transition:transform .15s}button:hover{transform:translateY(-2px)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.go{background:linear-gradient(135deg,#17c98f,#1fe0b0);color:#032;font-size:17px;padding:15px 34px}.end{background:var(--rose)}.sec{background:rgba(255,255,255,.12)}
+#keypad{display:grid;grid-template-columns:repeat(3,62px);gap:8px;margin-top:6px}#keypad button{padding:13px 0;border-radius:14px;background:rgba(255,255,255,.1)}
+#dots{letter-spacing:10px;font-size:22px;min-height:30px;text-align:center}
+#log{width:100%;max-height:120px;overflow:auto;font-size:13px;color:var(--mut)}#log .you{color:#9fb1ff}#log .agent{color:var(--jade)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:26px}
+.card{padding:24px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.card:hover{border-color:rgba(255,165,31,.5)}.card h3{font:700 19px var(--d);margin:12px 0 6px}.card p{margin:0;color:var(--mut);font-size:15px}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 22px var(--d);color:#0a0f2e;background:linear-gradient(135deg,var(--saf),#ffd27a)}
+.card:nth-child(3n+2) .ic{background:linear-gradient(135deg,var(--jade),#8ff5d8)}.card:nth-child(3n) .ic{background:linear-gradient(135deg,#8fa2ff,#c7d0ff)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:30px;counter-reset:s}
+.flow div{padding:20px 16px;border-top:3px solid var(--blue);background:var(--glass);counter-increment:s;position:relative}
+.flow div::before{content:counter(s);font:800 30px var(--d);color:var(--saf);display:block}.flow b{display:block;font:700 16px var(--d);margin:2px 0 4px}.flow span{color:var(--mut);font-size:14px}
+.flow div:nth-child(even){border-top-color:var(--jade)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+pre{margin:0;padding:18px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:auto;font-size:13px;color:#cfd6ff}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}.kpi div{padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}.kpi b{font:800 34px var(--d);display:block}.kpi small{color:var(--mut)}
+#ev{max-height:340px;overflow:auto}.ev{font:13px ui-monospace,Menlo,monospace;padding:7px 4px;border-bottom:1px solid var(--line)}.ev.handoff{color:var(--rose)}.ev.err{color:var(--saf)}.empty{color:var(--mut)}
+.links a{display:inline-block;margin:6px 8px 0 0;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:#fff;text-decoration:none}
+footer{border-top:1px solid var(--line);padding:26px 5vw;background:rgba(10,15,46,.7);backdrop-filter:blur(10px);display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.fl{display:flex;gap:2px;flex-wrap:wrap}footer small{color:var(--mut);margin-left:auto;max-width:44ch}
+@media(max-width:940px){.hero{grid-template-columns:1fr}.two{grid-template-columns:1fr}nav{display:none}.stats{gap:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="phone">
- <div class="who">📞 BharatVoice Bank</div><div id="state">Ready to call</div><div id="timer">00:00</div>
- <div id="caption"></div>
- <div id="keypadWrap" hidden><div id="dots"></div><div id="keypad"></div></div>
- <select id="phone"><option value="9000000001">Calling as Ravi (PIN 1234)</option><option value="9000000002">Calling as Lakshmi (PIN 4321)</option></select>
- <select id="lang"><option value="hi-IN">I will speak Hindi</option><option value="en-IN">I will speak English</option><option value="te-IN">I will speak Telugu</option></select>
- <div class="btns">
-  <button id="call" class="green" onclick="startCall()">📞 Call</button>
-  <button id="intr" class="grey" onclick="interrupt()" hidden>✋ Interrupt</button>
-  <button id="mute" class="grey" onclick="toggleMute()" hidden>🔇 Mute</button>
-  <button id="hang" class="red" onclick="endCall('Call ended')" hidden>⏹ Hang up</button>
- </div>
+<canvas id="bg"></canvas>
+<header><a class="logo" href="#home"><i>₹</i>BharatVoice</a>
+<nav id="nav"><a href="#home">Home</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#ops">Live ops</a><a href="#about">About</a></nav></header>
+<main>
+<section data-p="home" class="show"><div class="hero"><div>
+ <h1>Your bank, on a phone call, in the language you think in.</h1>
+ <p class="lead">Ask about a balance, an EMI or a payment the way you would to a friend. BharatVoice answers out loud, verifies you, and hands you to a person the moment it should.</p>
+ <div class="scripts"><span>नमस्ते</span><span>నమస్కారం</span><span>Hello</span></div>
+ <button class="go" onclick="document.getElementById('call').scrollIntoView({block:'center'});startCall()">Call the bank now</button>
+ <div class="stats"><div><b>3</b><small>languages, mixed freely</small></div><div><b>7</b><small>banking tasks by voice</small></div><div><b>0</b><small>PINs stored or logged</small></div></div>
+ <div class="tick" id="tick"><div class="on"><em>₹1,250.00</em> Swiggy order debited</div><div><em>EMI</em> reminder due in 9 days</div><div><em>₹90,000</em> transfer sent to a human for approval</div><div><em>Telugu</em> balance read aloud in 1.4 s</div></div>
 </div>
-<aside><h3>Call log</h3><div id="log"></div><h3>Live events</h3><div id="ev"></div></aside>
+<div class="phone"><div class="who">BharatVoice Bank · Customer care</div><div id="state">Ready to call</div><div id="timer">00:00</div>
+ <div class="orb idle" id="orb"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+ <div id="caption">Press call, then speak naturally.</div>
+ <div id="kw" hidden><div id="dots"></div><div id="keypad"></div></div>
+ <select id="phone" aria-label="Caller"><option value="9000000001">Caller: Ravi (PIN 1234)</option><option value="9000000002">Caller: Lakshmi (PIN 4321)</option></select>
+ <select id="lang" aria-label="Spoken language"><option value="hi-IN">I will speak Hindi</option><option value="en-IN">I will speak English</option><option value="te-IN">I will speak Telugu</option></select>
+ <div class="btns"><button id="call" class="go" onclick="startCall()">📞 Call</button><button id="intr" class="sec" onclick="speechSynthesis.cancel()" hidden>✋ Interrupt</button><button id="mute" class="sec" onclick="toggleMute()" hidden>🔇 Mute</button><button id="hang" class="end" onclick="endCall('Call ended')" hidden>Hang up</button></div>
+ <div id="log" aria-live="polite"></div></div></div></section>
+
+<section data-p="services"><h2>Everything a branch phone line does, without the queue</h2><p class="lead">Each service calls the bank’s API as the signed-in customer and is written to the audit log.</p>
+<div class="grid">
+<div class="card"><div class="ic">₹</div><h3>Balance and recent transactions</h3><p>“Mera last transaction kya tha?” Answered in your language with amount, date and merchant.</p></div>
+<div class="card"><div class="ic">%</div><h3>EMI schedules and loan questions</h3><p>Next due date, instalment, outstanding amount and interest rate, read back clearly.</p></div>
+<div class="card"><div class="ic">⏰</div><h3>Payment reminders</h3><p>Spoken reminders for upcoming EMIs so a due date never slips.</p></div>
+<div class="card"><div class="ic">⇄</div><h3>Transfers with read-back</h3><p>The agent repeats the amount and last four digits and waits for a clear yes. Duplicate requests can’t debit twice.</p></div>
+<div class="card"><div class="ic">✎</div><h3>Service requests</h3><p>Block a card, order a cheque book or raise a complaint and get a reference number on the call.</p></div>
+<div class="card"><div class="ic">☎</div><h3>Human handoff</h3><p>Large amounts, repeated misunderstandings or a direct request move you to a person with a redacted summary.</p></div></div></section>
+
+<section data-p="how"><h2>From your voice to the bank and back in a few hundred milliseconds</h2><p class="lead">Every step has a fallback, so a slow or wrong answer never becomes a wrong transaction.</p>
+<div class="flow"><div><b>Listen</b><span>Speech to text, language detected automatically</span></div><div><b>Check</b><span>Low confidence? Ask again, then hand off</span></div><div><b>Understand</b><span>LLM picks the intent, rules back it up</span></div><div><b>Verify</b><span>PIN on the keypad gets a short-lived token</span></div><div><b>Act</b><span>Bank API call with retries and a circuit breaker</span></div><div><b>Speak</b><span>Reply checked against real data, then voiced</span></div></div>
+<div class="two"><pre>Customer ─▶ FastAPI agent ─▶ Sarvam STT / LLM / TTS
+                │  ▲
+   Redis memory ┘  └─ Spring Boot bank API ─▶ PostgreSQL
+                              └─▶ Kafka audit stream</pre><div class="card"><h3>Built to be inspected</h3><p>Swagger for the bank API, Prometheus metrics for latency and failures, and a live event stream you can watch on the Live ops page.</p></div></div></section>
+
+<section data-p="security"><h2>Money moves only when it should</h2><p class="lead">The language model suggests. Code decides.</p>
+<div class="grid">
+<div class="card"><div class="ic">🔒</div><h3>PIN never stored or logged</h3><p>Digits are redacted before logs, events and the model. A keypad entry mirrors how real phone banking works.</p></div>
+<div class="card"><div class="ic">⛨</div><h3>Ownership on every call</h3><p>Another customer’s account returns 403 and an audit entry, even with a valid login.</p></div>
+<div class="card"><div class="ic">↻</div><h3>Idempotent transfers</h3><p>Each confirmed transfer carries a unique key, so a retry after a timeout returns the original result.</p></div>
+<div class="card"><div class="ic">⚑</div><h3>Step-up above the voice limit</h3><p>Big transfers stop and go to a human for stronger verification.</p></div>
+<div class="card"><div class="ic">✓</div><h3>Numbers checked before speaking</h3><p>If the model says an amount that isn’t in the bank’s data, the safe template is used instead.</p></div>
+<div class="card"><div class="ic">⏱</div><h3>Lockout and audit trail</h3><p>Three wrong PINs lock the account for 15 minutes. Every decision is written to the audit log and Kafka.</p></div></div></section>
+
+<section data-p="ops"><h2>Live operations</h2><p class="lead">Start a call on Home and watch it happen here in real time.</p>
+<div class="kpi"><div><b id="k1">0</b><small>turns handled</small></div><div><b id="k2">–</b><small>average agent time (ms)</small></div><div><b id="k3">0</b><small>handoffs to humans</small></div><div><b id="k4">0</b><small>bank API errors</small></div></div>
+<div class="card"><div id="ev"><div class="empty">No events yet. Place a call from Home.</div></div></div>
+<div class="links"><a href="/swagger-ui/index.html" target="_blank" rel="noopener">Bank API (Swagger)</a><a href="/docs" target="_blank">Agent API docs</a><a href="/metrics" target="_blank">Prometheus metrics</a></div></section>
+
+<section data-p="about"><h2>About BharatVoice</h2><p class="lead">A reference build for voice-first banking in Indian languages: Spring Boot, FastAPI, Sarvam speech and language models, PostgreSQL, Redis and Kafka, packaged with Docker.</p>
+<div class="grid"><div class="card"><h3>Why voice</h3><p>Many customers prefer to speak, in more than one language in the same sentence. A call should work for them.</p></div><div class="card"><h3>Why it’s careful</h3><p>Banking tolerates no guesses. Every failure ends in a clear state: ask again, retry, safe fallback or a human.</p></div><div class="card"><h3>What’s simulated</h3><p>The bank API and customers are mock data for demonstration. It is not connected to any real bank.</p></div></div></section>
+</main>
+<footer><a class="logo" href="#home"><i>₹</i>BharatVoice</a><div class="fl"><a href="#home">Home</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#ops">Live ops</a><a href="#about">About</a></div><small>Demonstration with simulated banking data. Not a real bank.</small></footer>
+
 <script>
-const $=id=>document.getElementById(id), SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const VOICE={hi:'hi-IN',te:'te-IN',en:'en-IN'};
-let sid=null,inCall=false,ending=false,muted=false,busy=false,speaking=false,rec=null,silences=0,pin='',timerH=null,t0=0;
-const mask=t=>t.replace(/\d(?:[\s-]?\d){3,}/g,'••••');
-const setState=t=>$('state').textContent=t;
-const log=(who,t)=>{const d=document.createElement('div');d.className='line '+who;d.textContent=(who==='you'?'You: ':'Agent: ')+t;$('log').appendChild(d);d.scrollIntoView()};
-
-// keypad (DTMF-style PIN entry: the production-recommended way to collect a PIN)
+const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition,VOICE={hi:'hi-IN',te:'te-IN',en:'en-IN'};
+/* ---------- router ---------- */
+function route(){const p=(location.hash||'#home').slice(1),el=document.querySelector(`[data-p="${p}"]`)?p:'home';
+ document.querySelectorAll('[data-p]').forEach(s=>s.classList.toggle('show',s.dataset.p===el));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+el));if(el!=='home'&&inCall)endCall('Call ended');scrollTo(0,0)}
+addEventListener('hashchange',route);
+/* ---------- animated banking background ---------- */
+const cv=$('bg'),g=cv.getContext('2d'),C=['#ffa51f','#1fe0b0','#8fa2ff','#ff5d7a'];let W,H,mx=0,my=0;
+const R=Math.random,P=Array.from({length:44},(_,i)=>({k:i%5,x:R()*3000,y:R()*2000,s:16+R()*26,vx:(R()-.5)*.3,vy:-.12-R()*.3,a:R()*6,va:(R()-.5)*.012,c:C[i%4],z:.3+R()*.9}));
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*30;my=(e.clientY/H-.5)*30});
+function shape(p){const s=p.s;g.beginPath();
+ if(p.k==0){g.arc(0,0,s/2,0,7);g.stroke();g.font=`700 ${s*.6}px Sora`;g.textAlign='center';g.textBaseline='middle';g.fillText('₹',0,1)}
+ else if(p.k==1){g.roundRect(-s,-s*.62,s*2,s*1.24,6);g.stroke();g.fillRect(-s,-s*.25,s*2,s*.3)}
+ else if(p.k==2){g.moveTo(0,-s*.6);g.lineTo(s*.5,-s*.35);g.lineTo(s*.42,s*.2);g.quadraticCurveTo(0,s*.7,-s*.42,s*.2);g.lineTo(-s*.5,-s*.35);g.closePath();g.stroke()}
+ else if(p.k==3){[.3,.6,1].forEach((h,i)=>g.fillRect(-s*.5+i*s*.36,s*.5-s*h,s*.26,s*h))}
+ else{g.arc(0,0,3,0,7);g.fill()}}
+function frame(){g.clearRect(0,0,W,H);
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y<-60)p.y=H+60;if(p.x<-60)p.x=W+60;if(p.x>W+60)p.x=-60;}
+ g.lineWidth=1.2;const N=P.filter(p=>p.k==4);
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.k==2||b.k==2)continue;const d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(d<170&&(a.k==4||b.k==4)){g.strokeStyle=`rgba(143,162,255,${.22*(1-d/170)})`;g.beginPath();g.moveTo(a.x+mx*a.z,a.y+my*a.z);g.lineTo(b.x+mx*b.z,b.y+my*b.z);g.stroke()}}
+ for(const p of P){g.save();g.translate(p.x+mx*p.z,p.y+my*p.z);g.rotate(Math.sin(p.a)*.5);g.globalAlpha=.16+p.z*.3;g.strokeStyle=g.fillStyle=p.c;g.lineWidth=1.6;shape(p);g.restore()}
+ requestAnimationFrame(frame)}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)frame();else{frame()}
+/* ---------- hero ticker ---------- */
+let ti=0;setInterval(()=>{const t=[...$('tick').children];t[ti].classList.remove('on');ti=(ti+1)%t.length;t[ti].classList.add('on')},2800);
+/* ---------- live ops (SSE) ---------- */
+let turns=0,hand=0,errs=0,tot=0;const es=new EventSource('/v1/events');
+es.onmessage=e=>{const v=JSON.parse(e.data),box=$('ev');if(box.firstChild&&box.firstChild.className==='empty')box.innerHTML='';
+ if(v.kind==='turn'){turns++;tot+=v.latency_ms||0;$('k1').textContent=turns;$('k2').textContent=Math.round(tot/turns)}
+ if(v.kind==='handoff'){hand++;$('k3').textContent=hand}if(v.kind==='bank_error'){errs++;$('k4').textContent=errs}
+ const d=document.createElement('div');d.className='ev '+(v.kind==='handoff'?'handoff':v.kind==='bank_error'?'err':'');
+ d.textContent=`${new Date(v.ts*1000).toLocaleTimeString()}  ${v.kind}  ${v.intent||v.reason||v.code||''}  ${v.latency_ms?v.latency_ms+'ms':''}  ${v.lang||''}`;box.prepend(d)};
+/* ---------- voice call ---------- */
+let sid=null,inCall=false,ending=false,muted=false,busy=false,rec=null,silences=0,pin='',th=null,t0=0;
+const mask=t=>t.replace(/\d(?:[\s-]?\d){3,}/g,'••••'),st=t=>$('state').textContent=t,orb=c=>$('orb').className='orb '+c;
+const log=(w,t)=>{const d=document.createElement('div');d.className=w;d.textContent=(w==='you'?'You: ':'Agent: ')+t;$('log').appendChild(d);d.scrollIntoView({block:'nearest'})};
 '123456789*0#'.split('').forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);$('keypad').appendChild(b)});
-function press(k){if(!/\d/.test(k)||!inCall)return;pin+=k;$('dots').textContent='•'.repeat(pin.length);
- if(pin.length===4){const p=pin;pin='';$('dots').textContent='';busy=true;rec&&rec.abort();turn(p,1.0,true)}}
-
-function ring(){return new Promise(res=>{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=425;g.gain.value=.07;
- o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close();res()},1500)})}
-
+function press(k){if(!/\d/.test(k)||!inCall)return;pin+=k;$('dots').textContent='•'.repeat(pin.length);if(pin.length===4){const p=pin;pin='';$('dots').textContent='';busy=true;rec&&rec.abort();turn(p,1,true)}}
+function ring(){return new Promise(r=>{const c=new AudioContext(),o=c.createOscillator(),n=c.createGain();o.frequency.value=425;n.gain.value=.06;o.connect(n);n.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close();r()},1500)})}
 function say(text,lang){return new Promise(res=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE[lang]||'en-IN';
  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
- u.onend=u.onerror=()=>{speaking=false;res()};speaking=true;setState('Agent speaking…');$('caption').textContent=text;speechSynthesis.speak(u)})}
-
+ u.onend=u.onerror=()=>res();st('Agent speaking…');orb('speak');$('caption').textContent=text;speechSynthesis.speak(u)})}
 async function startCall(){
- if(!SR) return alert('Please use Chrome or Safari (speech recognition is not available in this browser).');
- try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){return alert('Please allow microphone access and use http://localhost:8000')}
- ending=false;muted=false;busy=false;silences=0;pin='';$('log').innerHTML='';
- ['call'].forEach(i=>$(i).hidden=true);['hang','mute','intr'].forEach(i=>$(i).hidden=false);$('phone').disabled=$('lang').disabled=true;
- setState('Ringing…');await ring();
+ if(inCall)return;if(!SR)return alert('Voice calls need Chrome or Safari (speech recognition).');
+ try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){return alert('Allow microphone access and open http://localhost:8000')}
+ ending=false;muted=false;busy=false;silences=0;pin='';$('log').innerHTML='';$('call').hidden=true;['hang','mute','intr'].forEach(i=>$(i).hidden=false);$('phone').disabled=$('lang').disabled=true;
+ st('Ringing…');orb('listen');await ring();
  const r=await (await fetch('/v1/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})})).json();
- sid=r.session_id;inCall=true;t0=Date.now();timerH=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+ sid=r.session_id;inCall=true;t0=Date.now();th=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
  log('agent',r.greeting);await say(r.greeting,'en');listen()}
-
-function listen(){
- if(!inCall||ending||muted||busy)return;
- rec=new SR();rec.lang=$('lang').value;rec.interimResults=true;let final=null,conf=1;
- rec.onstart=()=>setState('Listening…');
- rec.onresult=e=>{const r=e.results[e.results.length-1];$('caption').textContent=mask(r[0].transcript);if(r.isFinal){final=r[0].transcript;conf=r[0].confidence||1}};
+function listen(){if(!inCall||ending||muted||busy)return;
+ rec=new SR();rec.lang=$('lang').value;rec.interimResults=true;let fin=null,conf=1;
+ rec.onstart=()=>{st('Listening…');orb('listen')};
+ rec.onresult=e=>{const r=e.results[e.results.length-1];$('caption').textContent=mask(r[0].transcript);if(r.isFinal){fin=r[0].transcript;conf=r[0].confidence||1}};
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')endCall('Microphone blocked')};
- rec.onend=()=>{if(!inCall||ending||muted||busy)return;
-  if(final){turn(final,conf,false)}
-  else if(++silences>=4){endCall('No response – call ended')} else setTimeout(listen,250)};
- rec.start()}
-
-async function turn(text,conf,fromKeypad){
- busy=true;silences=0;setState('Thinking…');log('you',fromKeypad?'(keypad PIN)':mask(text));
- let r;try{r=await (await fetch(`/v1/calls/${sid}/text`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,asr_confidence:conf})})).json()}
- catch(e){busy=false;return endCall('Connection lost')}
- log('agent',r.reply_text);
- const opt=[...$('lang').options].find(o=>o.value.startsWith(r.language));if(opt)$('lang').value=opt.value;   // follow the caller's language
- $('keypadWrap').hidden=r.state!=='awaiting_pin';
- await say(r.reply_text,r.language);
- if(r.handoff){setState('Transferring to a human agent…');return endCall('Transferred to human agent')}
- busy=false;listen()}
-
-function interrupt(){speechSynthesis.cancel()}       // barge-in: stop the agent mid-sentence and listen
-function toggleMute(){muted=!muted;$('mute').textContent=muted?'🔊 Unmute':'🔇 Mute';if(muted){rec&&rec.abort();setState('Muted')}else listen()}
-function endCall(msg){ending=true;inCall=false;rec&&rec.abort();speechSynthesis.cancel();clearInterval(timerH);setState(msg);
- $('call').hidden=false;['hang','mute','intr'].forEach(i=>$(i).hidden=true);$('keypadWrap').hidden=true;$('phone').disabled=$('lang').disabled=false;$('mute').textContent='🔇 Mute'}
-
-const es=new EventSource('/v1/events');es.onmessage=e=>{const v=JSON.parse(e.data),d=document.createElement('div');
- d.className='ev '+(v.kind==='handoff'?'handoff':v.kind==='bank_error'?'err':'');
- d.textContent=`${new Date(v.ts*1000).toLocaleTimeString()}  ${v.kind}  ${v.intent||v.reason||''} ${v.latency_ms?v.latency_ms+'ms':''} ${v.handoff?'[HANDOFF]':''}`;$('ev').prepend(d)};
-speechSynthesis.onvoiceschanged=()=>{};
+ rec.onend=()=>{if(!inCall||ending||muted||busy)return;if(fin)turn(fin,conf,false);else if(++silences>=4)endCall('No response – call ended');else setTimeout(listen,250)};rec.start()}
+async function turn(text,conf,kp){busy=true;silences=0;st('Thinking…');orb('idle');log('you',kp?'(keypad PIN)':mask(text));let r;
+ try{r=await (await fetch(`/v1/calls/${sid}/text`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,asr_confidence:conf})})).json()}catch(e){busy=false;return endCall('Connection lost')}
+ log('agent',r.reply_text);const o=[...$('lang').options].find(o=>o.value.startsWith(r.language));if(o)$('lang').value=o.value;
+ $('kw').hidden=r.state!=='awaiting_pin';await say(r.reply_text,r.language);
+ if(r.handoff){st('Transferring to a human agent…');return endCall('Transferred to a human agent')}busy=false;listen()}
+function toggleMute(){muted=!muted;$('mute').textContent=muted?'🔊 Unmute':'🔇 Mute';if(muted){rec&&rec.abort();st('Muted');orb('idle')}else listen()}
+function endCall(m){ending=true;inCall=false;rec&&rec.abort();speechSynthesis.cancel();clearInterval(th);st(m);orb('idle');$('caption').textContent='Press call to start again.';
+ $('call').hidden=false;['hang','mute','intr'].forEach(i=>$(i).hidden=true);$('kw').hidden=true;$('phone').disabled=$('lang').disabled=false}
+route();
 </script></body></html>
